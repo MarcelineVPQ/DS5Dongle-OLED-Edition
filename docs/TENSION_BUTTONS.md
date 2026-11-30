@@ -629,6 +629,57 @@ but the live-truth report still says what it would have sent. The pause ends by
 itself, so a closed or crashed app never leaves keys paused. (Upstream pauses
 key output while its tool learns a trigger, `22414b8`; idea only.)
 
+### 5.6 Linux: measured, and the app's relay (issue #30, 2026-11-30)
+
+**Measured** (issue #30, Nobara, an Edge, 0.9.5-dev.23): the probe of 5.3 was
+right. `hid-playstation` claims interface 5, `dualsense_create()` fails on it
+("Failed to retrieve DualSense pairing info: -22") and the interface is left
+with no HID driver, so no key or mouse report reaches the desktop. The
+DualSense interface binds as before. Checked in the kernel source (v6.12 to
+master, 2026-11-30) and nothing outside the kernel can change this:
+`hid_generic_match()` refuses a device another driver's ID table matches, and
+the one override, `HID_QUIRK_IGNORE_SPECIAL_DRIVER`, comes only from the
+kernel's quirk table (HID-BPF can't write `hid->quirks`, and probe resets
+them). A boot-time `usbhid.quirks` entry would match by VID/PID and take
+`hid-playstation` off the controller too.
+
+**Two fixes (owner, 2026-11-30):**
+
+1. **The kernel** (everyone, eventually, no app): `hid-playstation` binds an
+   interface whose first application collection isn't a Game Pad the way
+   hid-generic would (`HID_CONNECT_DEFAULT`). The patch is
+   `docs/kernel/hid-playstation-other-interfaces.patch` (against master
+   2026-11-30, compiles against 7.0), for the owner to send to linux-input.
+2. **The app's relay** (now, any kernel, while the app runs, Linux only): the
+   app's main process reads interface 5 itself and types what it reads through
+   `/dev/uinput`. Nothing changes on the board or on the wire:
+   - **When**: the board is on USB with identity [59] bit0 (the interface is on
+     the bus) and interface 5's HID device has **no driver** in sysfs. With a
+     patched kernel it has one, and the relay never starts.
+   - **Read**: the board's usbfs node (the app's udev rule already grants
+     it), `USBDEVFS_DISCONNECT_CLAIM` with `IF_DRIVER "usbhid"` on interface 5
+     (no root needed; only usbhid is ever detached), then interrupt URBs on
+     0x87 (16 bytes) reaped on a worker thread, so nothing polls and idle costs
+     nothing. The host taking the reports also makes GET 0xE8 (live truth)
+     true on Linux.
+   - **Type**: one uinput device, "DS5 Dongle keys and mouse" (bus virtual,
+     not Sony's IDs, so nothing takes it for a controller), with the keys the
+     129-byte descriptor can send (usages 0x04..0xA4, the 8 modifiers), the
+     5 mouse buttons and REL_X / REL_Y / REL_WHEEL / REL_HWHEEL. Keyboard
+     report id 1 → key changes against the last report; mouse report id 2 →
+     buttons and relative motion; one `SYN_REPORT` per report.
+   - **Stop**: the board leaves (the reap fails with ENODEV), keys and mouse
+     go off ([59] bit0 clears), or the app quits. The relay destroys the uinput
+     device (the kernel releases any key still down), releases interface 5 and
+     reattaches usbhid (`USBDEVFS_CONNECT`).
+   - **Access**: `/dev/uinput` needs `uaccess`. Steam's udev rules already
+     grant it (most gaming distros); the app's rule (`70-ds5-dongle.rules`,
+     Set up USB access) adds the same line, so any program in the logged-in
+     user's session can create input devices, as with Steam installed.
+   - **Shown**: the Button layouts' keys notice says on Linux that keys and
+     mouse go through the app while it runs, and with no uinput access it
+     carries Set up USB access (page rule 7).
+
 ## 6. Protocol 1.24
 
 `PICO_PROTO_MINOR` 24 (`src/cmd.h:32`). One minor for the whole contract; the

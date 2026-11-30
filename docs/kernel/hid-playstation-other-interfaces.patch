@@ -1,0 +1,100 @@
+HID: playstation: let other interfaces of the device bind generically
+
+hid-playstation matches DualShock 4 and DualSense devices by vendor and
+product ID only, so it probes every HID interface such a device presents.
+A genuine controller has one, but devices that present a controller's IDs
+can add interfaces of their own. One example is a USB adapter that bridges
+a Bluetooth DualSense and adds a keyboard and mouse interface for button
+remapping. On those interfaces dualsense_create() fails ("Failed to
+retrieve DualSense pairing info"), and because hid-generic does not bind a
+device that a special driver matches, the interface ends up with no driver
+at all:
+
+  playstation 0003:054C:0DF2.0036: hidraw16: USB HID v1.11 Keyboard [...] on usb-0000:11:00.4-1/input5
+  playstation 0003:054C:0DF2.0036: Invalid byte count transferred, expected 20 got 1
+  playstation 0003:054C:0DF2.0036: Failed to retrieve DualSense pairing info: -22
+  playstation 0003:054C:0DF2.0036: Failed to get MAC address from DualSense
+  playstation 0003:054C:0DF2.0036: Failed to create dualsense.
+  playstation 0003:054C:0DF2.0036: probe with driver playstation failed with error -22
+
+Only treat an interface whose first application collection is a Game Pad
+as the controller. Start any other interface with HID_CONNECT_DEFAULT and
+HID_QUIRK_INPUT_PER_APP, as hid-generic would, and make remove and the
+version attributes skip interfaces that have no ps_device.
+
+Link: https://github.com/MarcelineVPQ/DS5Dongle-OLED-Edition/issues/30
+---
+--- a/drivers/hid/hid-playstation.c
++++ b/drivers/hid/hid-playstation.c
+@@ -1018,7 +1018,21 @@
+ 	&dev_attr_hardware_version.attr,
+ 	NULL
+ };
+-ATTRIBUTE_GROUPS(ps_device);
++
++static umode_t ps_device_attr_is_visible(struct kobject *kobj,
++					 struct attribute *attr, int n)
++{
++	struct hid_device *hdev = to_hid_device(kobj_to_dev(kobj));
++
++	/* Only the controller interface has versions (see ps_is_gamepad()). */
++	return hid_get_drvdata(hdev) ? attr->mode : 0;
++}
++
++static const struct attribute_group ps_device_group = {
++	.attrs = ps_device_attrs,
++	.is_visible = ps_device_attr_is_visible,
++};
++__ATTRIBUTE_GROUPS(ps_device);
+ 
+ static int dualsense_get_calibration_data(struct dualsense *ds)
+ {
+@@ -2872,6 +2886,19 @@
+ 	return 0;
+ }
+ 
++/*
++ * A DualShock 4 or DualSense presents one HID interface, a Game Pad
++ * application collection. A device that reuses the controller's IDs (a
++ * wireless adapter, for example) can add HID interfaces of its own beside it,
++ * such as a keyboard or a mouse.
++ */
++static bool ps_is_gamepad(struct hid_device *hdev)
++{
++	return hdev->maxcollection > 0 &&
++	       hdev->collection[0].type == HID_COLLECTION_APPLICATION &&
++	       hdev->collection[0].usage == HID_GD_GAMEPAD;
++}
++
+ static int ps_probe(struct hid_device *hdev, const struct hid_device_id *id)
+ {
+ 	struct ps_device *dev;
+@@ -2883,6 +2910,16 @@
+ 		return ret;
+ 	}
+ 
++	/*
++	 * hid-generic doesn't bind an interface while this driver matches its
++	 * IDs, so handle other interfaces the way it would instead of failing
++	 * to create a controller on them.
++	 */
++	if (!ps_is_gamepad(hdev)) {
++		hdev->quirks |= HID_QUIRK_INPUT_PER_APP;
++		return hid_hw_start(hdev, HID_CONNECT_DEFAULT);
++	}
++
+ 	ret = hid_hw_start(hdev, HID_CONNECT_HIDRAW);
+ 	if (ret) {
+ 		hid_err(hdev, "Failed to start HID device\n");
+@@ -2924,6 +2961,11 @@
+ {
+ 	struct ps_device *dev = hid_get_drvdata(hdev);
+ 
++	if (!dev) {	/* not the controller interface, see ps_probe() */
++		hid_hw_stop(hdev);
++		return;
++	}
++
+ 	ps_devices_list_remove(dev);
+ 	ps_device_release_player_id(dev);
+ 
