@@ -48,6 +48,7 @@ TEST(config_erased_flash_gives_documented_defaults) {
     CHECK_EQ(c.packet_mode, 0);         // the packed 0x39 (1.22)
     CHECK_EQ(c.disconnect_on_dock, 0);  // off (1.22)
     CHECK_EQ(c.keys_mouse, 0);          // off (1.24)
+    CHECK_EQ(c.oled_rotate, 0);         // as mounted (1.25)
     CHECK(config_unsaved());  // nothing valid saved yet
 }
 

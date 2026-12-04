@@ -272,13 +272,18 @@ void draw_button_chrome();
 // so a panel whose RAM got disturbed heals within ~2 s.
 constexpr uint8_t kResendFrames = 20;
 uint8_t flushes_since_full = 0;
+// The rotation last sent: a change resends the whole frame (every column moves).
+bool shown_rotated = false;
 void flush_fb_raw() {
     fb_shown_seq++;
+    const bool rotated = get_config().oled_rotate == 1;
+    if (rotated != shown_rotated) panel_in_sync = false;
+    shown_rotated = rotated;
     const bool full = !panel_in_sync || ++flushes_since_full >= kResendFrames;
     if (full) flushes_since_full = 0;
     if (!full && memcmp(fb_shown, fb, sizeof(fb_shown)) == 0) return;
     SpiSink sink;
-    oled_flush::stream_frame(fb, sink, full ? nullptr : fb_shown);
+    oled_flush::stream_frame(fb, sink, full ? nullptr : fb_shown, rotated);
     memcpy(fb_shown, fb, sizeof(fb_shown));
     panel_in_sync = true;
 }
@@ -608,8 +613,12 @@ void handle_buttons() {
     // controller (its text says so); everywhere else KEY0 is next screen.
     const bool pair_hold = current_screen == kScreenStatus && !bt_is_connected();
     // With display "none" the key pins aren't set up (display::is_key_down): only remote presses count.
-    const bool k0 = display::is_key_down(g_display, gpio_get(kPinKey0));
-    const bool k1 = display::is_key_down(g_display, gpio_get(kPinKey1));
+    // Turned 180° (issue #28), the two keys trade places on the panel's
+    // sides: swap the pins so each key stays next to its on-screen hint. The
+    // app's remote presses (v0, v1) are already the logical keys.
+    const bool turned = get_config().oled_rotate == 1;
+    const bool k0 = display::is_key_down(g_display, gpio_get(turned ? kPinKey1 : kPinKey0));
+    const bool k1 = display::is_key_down(g_display, gpio_get(turned ? kPinKey0 : kPinKey1));
     const uint8_t ev = oledkeys::step(g_keys, k0 || v0, k1 || v1, now, pair_hold);
     // error: NOT-WORTH — nothing; no key event this pass (polling, not a failure)
     if (ev == 0) return;

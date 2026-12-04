@@ -106,12 +106,12 @@ TEST(settings_menu_groups_in_order_with_their_items) {
         {"Audio", "Spk volume", "Spk boost", "Lock volume", "Audio out", "Built-in mic", "Mic used", "Mic level",
          "Echo cancel", "Audio buffer", "Audio pkt"},
         {"Connection", "Controller", "Poll rate", "Disconnect", "Idle time", "Drop on dock", "Keys+mouse"},
-        {"Screen & lights", "Screen dim", "Screen off", "Wake on input", "Status LED"},
+        {"Screen & lights", "Screen dim", "Screen off", "Wake on input", "Status LED", "Rotate 180"},
         {"PC sleep", "Turn off ctrl", "PS wakes PC"},
         {"Reset", "Reset to defaults", "Wipe all slots"},
     };
     CHECK_EQ(kNumGroups, 6);
-    CHECK_EQ(kNumItems, 30);
+    CHECK_EQ(kNumItems, 31);
     // loop: NOT-WORTH — host test
     for (int g = 0; g < kNumGroups; g++) {
         CHECK(std::strcmp(kGroups[g].name, want[g][0]) == 0);

@@ -159,6 +159,7 @@ static void config_normalise(Config &c) {
     if (body->packet_mode > 1) body->packet_mode = 0;           // protocol 1.22: the packed 0x39
     if (body->disconnect_on_dock > 1) body->disconnect_on_dock = 0;  // protocol 1.22: off
     if (body->keys_mouse > 1) body->keys_mouse = 0;             // protocol 1.24: off
+    if (body->oled_rotate > 1) body->oled_rotate = 0;           // protocol 1.25: as mounted
     if (c.power_flags & ~POWER_FLAGS_MASK) c.power_flags = POWER_FLAGS_DEFAULT; // 0xFF erased / older firmware
     c.display_id = display::resolve(c.display_id);  // 0xFF from firmware before 1.21: the Pico-OLED-1.3
     if (body->config_version != CONFIG_VERSION) {

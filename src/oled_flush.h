@@ -35,8 +35,14 @@ inline constexpr BitReverseTable kBitReverse{};
 // 16 bytes. Sink needs cmd(const uint8_t*, int) and data(const uint8_t*, int);
 // each call is one chip-select frame with D/C held (0 = command, 1 = data).
 // previous == nullptr forces a full frame (boot and periodic panel recovery).
+// rotate180 (issue #28): the picture turned for a board mounted the other way
+// round: framebuffer row j goes to panel column j instead of 63 - j, and its
+// 16 bytes go in reverse order without the bit reversal (pixel x lands where
+// 127 - x would: the byte order and the bit order both flip, and the bit flip
+// cancels the panel's LSB-first one). The framebuffer itself, and so the
+// app's mirror of it, stays upright.
 template <class Sink>
-void stream_frame(const uint8_t *fb, Sink &sink, const uint8_t *previous = nullptr) {
+void stream_frame(const uint8_t *fb, Sink &sink, const uint8_t *previous = nullptr, bool rotate180 = false) {
     bool started = false;
     // loop: HOT-PATH-OK — 64 rows; unchanged rows send nothing, at most 129 SPI frames
     for (int j = 0; j < kH; j++) {
@@ -47,13 +53,13 @@ void stream_frame(const uint8_t *fb, Sink &sink, const uint8_t *previous = nullp
             sink.cmd(&page, 1);
             started = true;
         }
-        const uint8_t col = static_cast<uint8_t>(kH - 1 - j);
+        const uint8_t col = static_cast<uint8_t>(rotate180 ? j : kH - 1 - j);
         const uint8_t addr[2] = {static_cast<uint8_t>(0x00 + (col & 0x0F)),
                                  static_cast<uint8_t>(0x10 + (col >> 4))};
         sink.cmd(addr, 2);
         uint8_t row[kRowBytes];
-        // loop: HOT-PATH-OK — 16 bytes bit-reversed per row, only when the frame changed
-        for (int i = 0; i < kRowBytes; i++) row[i] = kBitReverse.v[src[i]];
+        // loop: HOT-PATH-OK — 16 bytes per row (bit-reversed, or reversed in order when turned), only when the frame changed
+        for (int i = 0; i < kRowBytes; i++) row[i] = rotate180 ? src[kRowBytes - 1 - i] : kBitReverse.v[src[i]];
         sink.data(row, kRowBytes);
     }
 }

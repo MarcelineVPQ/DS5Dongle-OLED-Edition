@@ -41,8 +41,8 @@ TEST(cmd_identity_reports_protocol_1_24) {
     CHECK_EQ(pico_cmd_get(PICO_CMD_IDENTITY, id, sizeof(id)), 47);
     CHECK(std::memcmp(id, "DS5O", 4) == 0);
     CHECK_EQ(id[4], 1);
-    CHECK_EQ(id[5], 24);
-    CHECK_EQ(id[6], 54);
+    CHECK_EQ(id[5], 25);
+    CHECK_EQ(id[6], 55);
     CHECK(id[46] & 0x02);  // the 1.13 config fields
     CHECK(id[46] & 0x04);  // the 1.14 PC sleep options
     CHECK(id[46] & 0x08);  // the 1.15 timed grip test
@@ -159,7 +159,7 @@ TEST(cmd_config_get_layouts) {
     CHECK_EQ(pico_cmd_get(0xF7, r, 38), 38);                            // the narrator read
 }
 
-// The app's config write (0x01) carries the whole 54-byte body.
+// The app's config write (0x01) carries the whole 55-byte body.
 TEST(cmd_config_set_takes_the_whole_body) {
     fresh();
     Config_body b = get_config();

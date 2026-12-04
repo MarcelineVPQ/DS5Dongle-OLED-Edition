@@ -116,3 +116,42 @@ TEST(oled_flush_partial_sends_changed_rows_only) {
         CHECK_EQ(part.transactions, want.empty() ? 0 : 1 + 2 * (int) want.size());
     }
 }
+
+// Issue #28: turned 180°, the panel shows the framebuffer turned 180° pixel
+// by pixel: the same bytes as the normal flush of a framebuffer with every
+// pixel (x, y) moved to (127 - x, 63 - y).
+TEST(oled_flush_rotate180_turns_every_pixel) {
+    constexpr int kW = oled_flush::kW, kH = oled_flush::kH, kRow = oled_flush::kRowBytes;
+    uint8_t fb[oled_flush::kFbBytes], turned[oled_flush::kFbBytes]{};
+    std::mt19937 rng(28);
+    // loop: NOT-WORTH — host test
+    for (auto &b : fb) b = (uint8_t) rng();
+    // loop: NOT-WORTH — host test
+    for (int y = 0; y < kH; y++)
+        // loop: NOT-WORTH — host test
+        for (int x = 0; x < kW; x++)
+            if (fb[y * kRow + x / 8] & (0x80 >> (x % 8))) {
+                const int tx = kW - 1 - x, ty = kH - 1 - y;
+                turned[ty * kRow + tx / 8] |= (uint8_t) (0x80 >> (tx % 8));
+            }
+    Wire rotated, reference;
+    oled_flush::stream_frame(fb, rotated, nullptr, true);
+    oled_flush::stream_frame(turned, reference);
+    // Same pixels on the panel: compare column by column (the stream sends
+    // the columns in another order when turned).
+    auto columns = [](const Wire &w) {
+        std::vector<std::vector<uint16_t>> cols(kH);
+        // loop: NOT-WORTH — host test
+        for (size_t i = 1; i + 2 + kRow <= w.bytes.size(); i += 2 + kRow) {
+            const int col = (w.bytes[i] & 0x0F) | ((w.bytes[i + 1] & 0x0F) << 4);
+            cols[col].assign(w.bytes.begin() + (long) i + 2, w.bytes.begin() + (long) i + 2 + kRow);
+        }
+        return cols;
+    };
+    CHECK(columns(rotated) == columns(reference));
+    CHECK_EQ(rotated.transactions, 1 + 64 * 2);
+    // An unchanged turned frame sends nothing.
+    Wire none;
+    oled_flush::stream_frame(fb, none, fb, true);
+    CHECK_EQ(none.transactions, 0);
+}

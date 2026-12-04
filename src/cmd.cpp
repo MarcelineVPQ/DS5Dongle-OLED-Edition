@@ -440,6 +440,8 @@ uint16_t pico_cmd_get(uint8_t report_id, uint8_t *buffer, uint16_t reqlen) {
     //   docs/TENSION_BUTTONS.md section 6); (when reqlen >= 60) [59] keys and
     //   mouse: bit0 on the bus now, bit1 paused, bit2 saved on. The body's
     //   keys_mouse (byte 53, body 54) is the switch.
+    //   proto 1.25: no new identity byte; the body's oled_rotate (byte 54,
+    //   body 55, issue #28) is announced by the minor and [6] = 55.
     //   proto 1.14 (when reqlen >= 48): [47] the PC sleep options' current
     //   bits (POWER_*: bit0 controller off when the PC sleeps, bit1 PS wakes
     //   the PC; 0 when [46] bit2 is clear)

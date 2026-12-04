@@ -501,7 +501,7 @@ RP2350 のライブの状態：設定値（`Set`）と実際に動作してい�
 - **Haptics/trigger：** `Vibration L` と `Vibration R`（左右それぞれの振動の強さ）、`Trig. effect`（トリガーエフェクトの強さ：`game` はゲーム本来の強さ、-1〜-10 で弱く）、`AutoHap`（Audio Auto Haptics のモード、下記）、`AutoHap gain`（0〜200 %、10 % 刻み、デフォルト 100 %）、`Auto filter`（エンベロープ追従の前のローパスのカットオフ、80 / 160 / 250 / 400 Hz、デフォルト 160 Hz：低いほど重低音が増えます）。
 - **Audio：** `Spk volume`、`Spk boost`（スピーカーブースト、コントローラーのアンプのプリゲイン：`game` はゲームに任せる、または 1〜7）、`Lock volume`（ゲームはコントローラーのスピーカー、ヘッドセット、マイクの音量、ミュート、ミュートランプを変更できません。PC 自身の音量とミュートは引き続き反映されます）、`Audio out`（Auto / SPK / Hset / off：PC の音声をどこで再生するか。Auto = コントローラーにヘッドセットが接続されていればヘッドセット）、`Built-in mic`（マイクをオフにするスイッチ）、`Mic used`（Auto / Int / Hset）、`Mic level`（`PC` は PC のマイクレベルに従う、または 1〜64）、`Echo cancel`、`Audio buffer`（32〜128）、`Audio pkt`（`double`：1 レポートに 2 つのオーディオフレーム、既定値。`single`：1 フレームを 2 倍の頻度で）。
 - **Connection：** `Controller`（DS5 / DSE / Auto）、`Poll rate`（250Hz / 500Hz / RT / 1000Hz）、`Disconnect`（操作のないコントローラーを切断）、`Idle time`（10〜60 分）、`Drop on dock`（ドックに置いたらコントローラーの Bluetooth をオフ）、`Keys+mouse`（キーを使うボタン配置のためのキーボードとマウス。次の USB 接続から有効。保存時にアプリが設定します）。
-- **Screen & lights：** `Screen dim` と `Screen off`（分。`off` = しない）、`Wake on input`（コントローラーの操作で画面を復帰）、`Status LED`（Pico の LED）。
+- **Screen & lights：** `Screen dim` と `Screen off`（分。`off` = しない）、`Wake on input`（コントローラーの操作で画面を復帰）、`Status LED`（Pico の LED）、`Rotate 180`（ケーブルが反対側から来るボード向けに画面を 180° 回転し、KEY0 と KEY1 を入れ替え）。
 - **PC sleep：** `Turn off ctrl`（PC が 3 秒スリープするとコントローラーの電源を切る、デフォルトはオン）、`PS wakes PC`（コントローラーが接続されていないとき、ボードが復帰専用キーボード「DS5 Dongle Wake Keyboard」として認識され、PS ボタンで PC を復帰できます。デフォルトはオフ）。
 - **Reset：** `Reset to defaults`（△ を 2 秒長押し。すべての設定を元に戻し、現在のスロットは残します）、`Wipe all slots`（△ を 2 秒長押し。ペアリング済みの 4 台のコントローラーとすべての BTstack のリンクキーを削除）。
 

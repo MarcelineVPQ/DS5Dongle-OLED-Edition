@@ -126,6 +126,11 @@ struct __attribute__((packed)) Config_body {
     // the next USB connect; 0 = off (default, and 0xFF from older firmware):
     // the configuration descriptor is then byte-identical to before.
     uint8_t keys_mouse;
+    // Protocol 1.25 (issue #28): 1 = the OLED turned 180° for a board whose
+    // cable comes from the other side (every screen turns, and KEY0 / KEY1
+    // swap so each key stays next to its hint); 0 = as mounted (default, and
+    // 0xFF from older firmware). Applied at the next frame (oled_flush.h).
+    uint8_t oled_rotate;
 };
 
 // The body as protocol 1.6 to 1.12 sent it. A config GET (0xF7) for the
@@ -139,7 +144,8 @@ static_assert(__builtin_offsetof(Config_body, mic_echo_cancel) == 50, "protocol 
 static_assert(__builtin_offsetof(Config_body, packet_mode) == 51, "protocol 1.22's fields follow the 51-byte 1.17 body");
 static_assert(__builtin_offsetof(Config_body, disconnect_on_dock) == 52, "protocol 1.22's dock disconnect follows the audio report choice");
 static_assert(__builtin_offsetof(Config_body, keys_mouse) == 53, "protocol 1.24's keys and mouse switch follows the 53-byte 1.22 body");
-static_assert(sizeof(Config_body) == 54, "update cmd.cpp, the app's config.ts and CLAUDE.md with the body");
+static_assert(__builtin_offsetof(Config_body, oled_rotate) == 54, "protocol 1.25's display rotation follows the 54-byte 1.24 body");
+static_assert(sizeof(Config_body) == 55, "update cmd.cpp, the app's config.ts and CLAUDE.md with the body");
 
 // What the dongle does when the PC sleeps (protocol 1.14, src/usb_power.h).
 // Kept after the body, not in it: set and saved on its own (0xF6 0x17, like

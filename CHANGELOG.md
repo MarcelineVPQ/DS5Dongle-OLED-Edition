@@ -8,6 +8,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Version
 
 ## [Unreleased]
 
+### Added
+
+- **Rotate the OLED 180°** (issue #28, protocol 1.25, config byte 54: body 55 bytes). For a board whose cable comes from the other side: Settings → Screen & lights → `Rotate 180` on the OLED, or the switch on the board's page in the app. Every screen turns with it (menus, Diagnostics, the dim pulse), and KEY0 and KEY1 swap so each key stays next to its hint on screen. It's saved on the board, so it stays turned without the app. The app's live copy of the screen stays upright. The picture is turned as it's sent to the panel (`src/oled_flush.h`), at no extra cost per frame; a change resends the whole frame. Off by default, and for settings saved by older firmware. Host test: a turned frame puts every pixel at (127 − x, 63 − y).
+
 ## [0.9.5-dev.23-oled-edition] - 2026-11-15
 
 ## [0.9.5-dev.22-oled-edition] - 2026-11-15

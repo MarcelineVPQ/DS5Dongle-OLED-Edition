@@ -76,6 +76,7 @@ inline const SetItem kItems[] = {
     {"Screen off", "min", nullptr, nullptr, SK_NUM, SF_OFF0, 0, ACT_NONE, CFG_OFF(screen_off_timeout), 0, 250, 1},
     {"Wake on input", nullptr, nullptr, nullptr, SK_BOOL, SF_PLAIN, 0, ACT_NONE, CFG_OFF(controller_wakes_display), 0, 1, 1},
     {"Status LED", nullptr, nullptr, kDisabled, SK_BOOL, SF_PLAIN, 0, ACT_NONE, CFG_OFF(disable_pico_led), 0, 1, 1},
+    {"Rotate 180", nullptr, nullptr, nullptr, SK_BOOL, SF_PLAIN, 0, ACT_NONE, CFG_OFF(oled_rotate), 0, 1, 1},  // protocol 1.25, issue #28
     // PC sleep
     {"Turn off ctrl", nullptr, nullptr, nullptr, SK_POWER, SF_PLAIN, 0, ACT_NONE, POWER_SLEEP_CONTROLLER_OFF, 0, 1, 1},
     {"PS wakes PC", nullptr, nullptr, nullptr, SK_POWER, SF_PLAIN, 0, ACT_NONE, POWER_PS_WAKES_PC, 0, 1, 1},
@@ -91,9 +92,9 @@ inline constexpr Group kGroups[] = {
     {"Haptics/trigger", 0, 6},
     {"Audio", 6, 10},
     {"Connection", 16, 6},
-    {"Screen & lights", 22, 4},
-    {"PC sleep", 26, 2},
-    {"Reset", 28, 2},
+    {"Screen & lights", 22, 5},
+    {"PC sleep", 27, 2},
+    {"Reset", 29, 2},
 };
 constexpr int kNumGroups = sizeof(kGroups) / sizeof(kGroups[0]);
 constexpr bool groups_tile_items() {

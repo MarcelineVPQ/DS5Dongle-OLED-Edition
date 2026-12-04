@@ -501,7 +501,7 @@ scripts/mic_diag.sh bt-trace
 - **Haptics/trigger：** `Vibration L` 和 `Vibration R`（左右各自的振动强度）、`Trig. effect`（扳机效果强度：`game` 为游戏自身的强度，或 -1 … -10 更弱）、`AutoHap`（音频自动触感模式，见下文）、`AutoHap gain`（0–200 %，步进 10 %，默认 100 %）以及 `Auto filter`（包络跟随之前的低通截止频率，80 / 160 / 250 / 400 Hz，默认 160 Hz：越低重低音越多）。
 - **Audio：** `Spk volume`、`Spk boost`（扬声器增强，控制器功放的前置增益：`game` 交给游戏，或 1 … 7）、`Lock volume`（游戏无法更改控制器的扬声器、耳机或麦克风音量、静音及静音指示灯；PC 自身的音量和静音仍然生效）、`Audio out`（Auto / SPK / Hset / off：PC 的声音从哪里播放；Auto = 控制器插着耳机时用耳机）、`Built-in mic`（关闭麦克风的开关）、`Mic used`（Auto / Int / Hset）、`Mic level`（`PC` 跟随 PC 的麦克风电平，或 1–64）、`Echo cancel`、`Audio buffer`（32–128）以及 `Audio pkt`（`double`：每个报告两帧音频，默认；`single`：一帧，频率加倍）。
 - **Connection：** `Controller`（DS5 / DSE / Auto）、`Poll rate`（250Hz / 500Hz / RT / 1000Hz）、`Disconnect`（断开空闲的控制器）、`Idle time`（10–60 分钟）、`Drop on dock`（控制器放上底座时关闭其蓝牙）以及 `Keys+mouse`（使用按键的按键布局所需的键盘和鼠标，从下次 USB 连接起生效；保存时由应用设置）。
-- **Screen & lights：** `Screen dim` 和 `Screen off`（分钟；`off` = 从不）、`Wake on input`（操作控制器时唤醒屏幕）以及 `Status LED`（Pico 的 LED）。
+- **Screen & lights：** `Screen dim` 和 `Screen off`（分钟；`off` = 从不）、`Wake on input`（操作控制器时唤醒屏幕）、`Status LED`（Pico 的 LED）以及 `Rotate 180`（数据线从另一侧接入时，将屏幕旋转 180° 并交换 KEY0 和 KEY1）。
 - **PC sleep：** `Turn off ctrl`（PC 睡眠 3 秒后关闭控制器，默认开启）以及 `PS wakes PC`（未连接控制器时，Pico 显示为仅用于唤醒的键盘“DS5 Dongle Wake Keyboard”，这样 PS 按钮可以唤醒 PC；默认关闭）。
 - **Reset：** `Reset to defaults`（按住 △ 2 秒；恢复所有设置并保留当前槽）以及 `Wipe all slots`（按住 △ 2 秒；清除全部 4 个已配对的控制器和所有 BTstack 链接密钥）。
 
