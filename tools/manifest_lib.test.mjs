@@ -42,6 +42,10 @@ test("finds the proton tarball and its checksum line", () => {
   // the newest release with a tarball wins; one without (notes only) is skipped
   const newer = rel("GE-Proton11-19-DualSense", ["GE-Proton11-19-DualSense.tar.gz", "SHA256SUMS.txt"]);
   assert.equal(selectProton([rel("notes", ["README.md"]), newer, proton]).release.tag_name, "GE-Proton11-19-DualSense");
+  // by publish time, whatever the list order (three builds tagged on one commit came back oldest-published last)
+  const at = (r, published_at) => ({ ...r, published_at });
+  assert.equal(selectProton([at(proton, "2026-12-21T16:17:28Z"), at(newer, "2026-12-21T16:20:09Z")]).release.tag_name, "GE-Proton11-19-DualSense");
+  assert.equal(selectProton([at(newer, "2026-12-21T16:20:09Z"), at(proton, "2026-12-21T16:17:28Z")]).release.tag_name, "GE-Proton11-19-DualSense");
   const sums = "5c73  GE-Proton11-7-DualSense.tar.gz\ne2f9  dualsense-serial-colon-sanitize.patch\n";
   assert.equal(sumFor(sums, "GE-Proton11-7-DualSense.tar.gz"), "5c73");
   assert.equal(sumFor(sums, "missing.tar.gz"), null);
