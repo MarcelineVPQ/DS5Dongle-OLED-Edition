@@ -148,13 +148,13 @@
 
 ## 🐧 Linux：原生自适应扳机（Proton）
 
-在 Linux 上让游戏**通过 Pico 驱动控制器的自适应扳机**，需要带有 Wine `winebus.sys` **#9034** 修复的 Proton。官方 **GE-Proton 11** 版本现在已包含它。这里提供的版本 **`GE-Proton11-7.2-DualSense`**（见[它的发布页](https://github.com/MarcelineVPQ/DS5Dongle-OLED-Edition/releases/tag/proton-GE-Proton11-7.2-DualSense)）是官方 `GE-Proton11-7` 加上一个额外的 `winebus.sys` 修复：DualSense 把序列号报告为冒号分隔的蓝牙 MAC，这让它的设备路径在 Windows 中无法打开，于是使用索尼 libScePad 的游戏无法访问扳机。此版本替换了这些字符，路径就能打开了。设置 `PROTON_PREFER_SDL=1` 后，它还能让仅支持 XInput 的游戏把控制器当作标准手柄使用，并支持震动（[更新日志](https://github.com/MarcelineVPQ/DS5Dongle-OLED-Config-Web/blob/master/docs/PROTON_CHANGELOG.md)）。下面的扳机结果是在它之前的版本 GE-Proton11-7-DualSense 上验证的，原生路径没有变化。
+在 Linux 上让游戏**通过 Pico 驱动控制器的自适应扳机**，需要带有 Wine `winebus.sys` **#9034** 修复的 Proton。官方 **GE-Proton 11** 版本现在已包含它。这里提供的版本 **`GE-Proton11-7.2-DualSense`**（见[它的发布页](https://github.com/MarcelineVPQ/GE-Proton-DualSense/releases/tag/GE-Proton11-7.2-DualSense)）是官方 `GE-Proton11-7` 加上一个额外的 `winebus.sys` 修复：DualSense 把序列号报告为冒号分隔的蓝牙 MAC，这让它的设备路径在 Windows 中无法打开，于是使用索尼 libScePad 的游戏无法访问扳机。此版本替换了这些字符，路径就能打开了。设置 `PROTON_PREFER_SDL=1` 后，它还能让仅支持 XInput 的游戏把控制器当作标准手柄使用，并支持震动（[更新日志](https://github.com/MarcelineVPQ/DS5Dongle-OLED-Config-Web/blob/master/docs/PROTON_CHANGELOG.md)）。下面的扳机结果是在它之前的版本 GE-Proton11-7-DualSense 上验证的，原生路径没有变化。
 
 > 原因：#9034 的 bug 会在同一 VID/PID 存在 hidraw 设备时屏蔽 SDL 手柄设备，于是手柄*除了游戏里*到处都能看到。修复让原生（支持扳机的）路径和正常工作的手柄可以共存。
 
 **一次性设置**
 
-1. **安装这个 Proton 版本。** 从[发布页](https://github.com/MarcelineVPQ/DS5Dongle-OLED-Edition/releases/tag/proton-GE-Proton11-7.2-DualSense)下载 `GE-Proton11-7.2-DualSense.tar.gz` 并解压到：
+1. **安装这个 Proton 版本。** 从[发布页](https://github.com/MarcelineVPQ/GE-Proton-DualSense/releases/tag/GE-Proton11-7.2-DualSense)下载 `GE-Proton11-7.2-DualSense.tar.gz` 并解压到：
    - **Steam：** `~/.steam/root/compatibilitytools.d/`
    - **Heroic：** `~/.config/heroic/tools/proton/`
 

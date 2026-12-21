@@ -148,13 +148,13 @@ Este projeto faz o Raspberry Pi Pico2W funcionar como uma ponte Bluetooth para o
 
 ## 🐧 Linux: gatilhos adaptáveis nativos (Proton)
 
-Para um jogo acionar os **gatilhos adaptáveis do controle pela placa** no Linux, é preciso um Proton que traga a correção **#9034** do `winebus.sys` do Wine. As versões oficiais do **GE-Proton 11** já a incluem. A build disponibilizada aqui, **`GE-Proton11-7.2-DualSense`** (veja [a versão dela](https://github.com/MarcelineVPQ/DS5Dongle-OLED-Edition/releases/tag/proton-GE-Proton11-7.2-DualSense)), é o `GE-Proton11-7` oficial mais uma correção extra no `winebus.sys`: o DualSense informa seu número de série como um MAC Bluetooth separado por dois-pontos, o que torna o caminho do dispositivo impossível de abrir no Windows, então jogos que usam a libScePad da Sony não alcançam os gatilhos. Esta build substitui esses caracteres para que o caminho abra. Com `PROTON_PREFER_SDL=1`, ela também deixa jogos só com XInput usarem o controle como um gamepad padrão, com vibração ([changelog](https://github.com/MarcelineVPQ/DS5Dongle-OLED-Config-Web/blob/master/docs/PROTON_CHANGELOG.md)). Os resultados de gatilhos abaixo foram verificados na build anterior, GE-Proton11-7-DualSense, cujo caminho nativo não mudou.
+Para um jogo acionar os **gatilhos adaptáveis do controle pela placa** no Linux, é preciso um Proton que traga a correção **#9034** do `winebus.sys` do Wine. As versões oficiais do **GE-Proton 11** já a incluem. A build disponibilizada aqui, **`GE-Proton11-7.2-DualSense`** (veja [a versão dela](https://github.com/MarcelineVPQ/GE-Proton-DualSense/releases/tag/GE-Proton11-7.2-DualSense)), é o `GE-Proton11-7` oficial mais uma correção extra no `winebus.sys`: o DualSense informa seu número de série como um MAC Bluetooth separado por dois-pontos, o que torna o caminho do dispositivo impossível de abrir no Windows, então jogos que usam a libScePad da Sony não alcançam os gatilhos. Esta build substitui esses caracteres para que o caminho abra. Com `PROTON_PREFER_SDL=1`, ela também deixa jogos só com XInput usarem o controle como um gamepad padrão, com vibração ([changelog](https://github.com/MarcelineVPQ/DS5Dongle-OLED-Config-Web/blob/master/docs/PROTON_CHANGELOG.md)). Os resultados de gatilhos abaixo foram verificados na build anterior, GE-Proton11-7-DualSense, cujo caminho nativo não mudou.
 
 > Por quê: o bug #9034 suprime o dispositivo de gamepad SDL quando existe um dispositivo hidraw com o mesmo VID/PID, então o controle é visto *em todo lugar menos no jogo*. A correção deixa o caminho nativo (capaz de acionar os gatilhos) e um gamepad funcionando coexistirem.
 
 **Configuração única**
 
-1. **Instale a build do Proton.** Baixe `GE-Proton11-7.2-DualSense.tar.gz` [da versão](https://github.com/MarcelineVPQ/DS5Dongle-OLED-Edition/releases/tag/proton-GE-Proton11-7.2-DualSense) e extraia em:
+1. **Instale a build do Proton.** Baixe `GE-Proton11-7.2-DualSense.tar.gz` [da versão](https://github.com/MarcelineVPQ/GE-Proton-DualSense/releases/tag/GE-Proton11-7.2-DualSense) e extraia em:
    - **Steam:** `~/.steam/root/compatibilitytools.d/`
    - **Heroic:** `~/.config/heroic/tools/proton/`
 

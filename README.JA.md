@@ -148,13 +148,13 @@
 
 ## 🐧 Linux：ネイティブのアダプティブトリガー（Proton）
 
-Linux でゲームに **ボード経由でコントローラーのアダプティブトリガー** を動かさせるには、Wine の `winebus.sys` **#9034** の修正を含む Proton が必要です。公式の **GE-Proton 11** リリースには現在この修正が含まれています。ここで提供しているビルド **`GE-Proton11-7.2-DualSense`**（[そのリリース](https://github.com/MarcelineVPQ/DS5Dongle-OLED-Edition/releases/tag/proton-GE-Proton11-7.2-DualSense)を参照）は、公式の `GE-Proton11-7` に `winebus.sys` の修正を 1 つ加えたものです：DualSense はシリアル番号をコロン区切りの Bluetooth MAC として報告するため、Windows ではそのデバイスパスを開けず、Sony の libScePad を使うゲームはトリガーに届きません。このビルドはその文字を置き換えてパスを開けるようにします。また、`PROTON_PREFER_SDL=1` を設定すると、XInput 専用のゲームでもコントローラーを標準のゲームパッドとして振動付きで使えます（[変更履歴](https://github.com/MarcelineVPQ/DS5Dongle-OLED-Config-Web/blob/master/docs/PROTON_CHANGELOG.md)）。下記のトリガーの結果は 1 つ前のビルド GE-Proton11-7-DualSense で検証したもので、ネイティブ経路は変わっていません。
+Linux でゲームに **ボード経由でコントローラーのアダプティブトリガー** を動かさせるには、Wine の `winebus.sys` **#9034** の修正を含む Proton が必要です。公式の **GE-Proton 11** リリースには現在この修正が含まれています。ここで提供しているビルド **`GE-Proton11-7.2-DualSense`**（[そのリリース](https://github.com/MarcelineVPQ/GE-Proton-DualSense/releases/tag/GE-Proton11-7.2-DualSense)を参照）は、公式の `GE-Proton11-7` に `winebus.sys` の修正を 1 つ加えたものです：DualSense はシリアル番号をコロン区切りの Bluetooth MAC として報告するため、Windows ではそのデバイスパスを開けず、Sony の libScePad を使うゲームはトリガーに届きません。このビルドはその文字を置き換えてパスを開けるようにします。また、`PROTON_PREFER_SDL=1` を設定すると、XInput 専用のゲームでもコントローラーを標準のゲームパッドとして振動付きで使えます（[変更履歴](https://github.com/MarcelineVPQ/DS5Dongle-OLED-Config-Web/blob/master/docs/PROTON_CHANGELOG.md)）。下記のトリガーの結果は 1 つ前のビルド GE-Proton11-7-DualSense で検証したもので、ネイティブ経路は変わっていません。
 
 > 理由：#9034 のバグは、同じ VID/PID の hidraw デバイスが存在するときに SDL のゲームパッドデバイスを抑制するため、パッドは *ゲーム内以外のどこでも* 認識されます。修正により、ネイティブ（トリガー対応）の経路と動作するゲームパッドが共存できます。
 
 **最初の一度だけの設定**
 
-1. **Proton ビルドをインストールします。** [リリース](https://github.com/MarcelineVPQ/DS5Dongle-OLED-Edition/releases/tag/proton-GE-Proton11-7.2-DualSense)から `GE-Proton11-7.2-DualSense.tar.gz` をダウンロードし、次の場所に展開します：
+1. **Proton ビルドをインストールします。** [リリース](https://github.com/MarcelineVPQ/GE-Proton-DualSense/releases/tag/GE-Proton11-7.2-DualSense)から `GE-Proton11-7.2-DualSense.tar.gz` をダウンロードし、次の場所に展開します：
    - **Steam：** `~/.steam/root/compatibilitytools.d/`
    - **Heroic：** `~/.config/heroic/tools/proton/`
 
