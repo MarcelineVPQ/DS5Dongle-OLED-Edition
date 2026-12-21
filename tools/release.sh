@@ -132,7 +132,8 @@ if [ "$answer" != y ]; then
   exit 0
 fi
 
-git -C "$APP_DIR" commit -am "chore(release): $TAG"
+# A stable release may already carry its version (set with the CHANGELOG summary): then there is nothing to commit.
+git -C "$APP_DIR" diff --quiet HEAD || git -C "$APP_DIR" commit -am "chore(release): $TAG"
 git -C "$APP_DIR" tag -a "$TAG" -m "DS5 Dongle OLED Edition $TAG"
 git -C "$APP_DIR" push origin master "$TAG"
 [ "$DEV" = true ] && git -C "$FW_DIR" commit -m "chore(release): $TAG" -- CHANGELOG.md

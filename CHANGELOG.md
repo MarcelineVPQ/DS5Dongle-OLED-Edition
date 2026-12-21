@@ -8,9 +8,49 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Version
 
 ## [Unreleased]
 
+## [0.10.0-oled-edition] - 2026-12-21
+
 ### Added
 
+- **Button layouts on the board: they work without the app** (protocol 1.24). The board keeps up to 8 named layouts, and one can run from power-on. A layout holds per button a Press, **Hold**, **Double press**, **With PS**, **Toggle** and **Turbo**, up to three layers, keyboard keys and the mouse, and the gyro as mouse or as the right stick. The PS button can't be moved, and every key, toggle and layer is let go when the controller disconnects, the layout changes or the PC sleeps. The timings are starting values, not yet measured on hardware.
+- **Keyboard and mouse on USB only when a layout needs them.** The board adds a keyboard + mouse interface beside the DualSense only while its Keys+mouse setting is on (Settings → Connection → Keys+mouse; the app sets it by itself). Off, the default, the PC sees exactly what it saw before. Not yet tested on every system.
+- **Tension: your own adaptive trigger effects, run by the board** (protocol 1.23). Each layout carries an effect for L2 and R2 of up to 4 stages, chosen by how far the trigger is pulled and how long it has been held. Per trigger it either fills in while the game sets no effect or replaces the game's.
 - **Rotate the OLED 180°** (issue #28, protocol 1.25, config byte 54: body 55 bytes). For a board whose cable comes from the other side: Settings → Screen & lights → `Rotate 180` on the OLED, or the switch on the board's page in the app. Every screen turns with it (menus, Diagnostics, the dim pulse), and KEY0 and KEY1 swap so each key stays next to its hint on screen. It's saved on the board, so it stays turned without the app. The app's live copy of the screen stays upright. The picture is turned as it's sent to the panel (`src/oled_flush.h`), at no extra cost per frame; a change resends the whole frame. Off by default, and for settings saved by older firmware. Host test: a turned frame puts every pixel at (127 − x, 63 − y).
+- **Several boards on one PC** (protocol 1.20). Each board reports its own id, and the app can ask one to show itself: the OLED flashes **THIS ONE** with the board's name and slot, and the LED blinks in step.
+- **The controller turns off when the PC sleeps, and the PS button can wake the PC** (protocol 1.14, from upstream). Off-on-sleep is on by default, after the USB bus has been suspended for 3 s. Wake is off by default; with it on and no controller connected, the board shows up as a wake-only keyboard with its own USB ID.
+- **Upstream's settings batch** (protocol 1.13): trigger effect intensity, speaker boost, lock volume, microphone and speaker choice, and a status pin. The mute button's light follows the controller's mic mute, and the PC's mute switches and mic volume reach the controller.
+- **Mic level and echo cancellation** (protocols 1.16 and 1.17). The controller's own microphone level can be set whatever the PC's slider says, and the controller's echo cancellation is on by default with a switch.
+- **1000 Hz polling, disconnect when docked, and one-frame audio reports** (protocol 1.22, from upstream). All three are in OLED Settings; disconnect when docked is off by default.
+- **Stick response curves and DualSense Edge buttons** (protocols 1.9 and 1.10). A curve per stick and pairing slot, applied on the board so it works in every game, and the Edge's Fn and back buttons can act as any button or do nothing.
+- **DualSense Edge profiles in PlayStation Accessories** (from upstream, issues #29, #155). The Edge's custom profiles show, and a saved profile appears right away. With an Edge connected the OLED Status screen shows its Fn and back buttons. Not yet tested by us: it needs an Edge and PlayStation Accessories on Windows.
+- **Pair now on the board.** With no controller connected, KEY0 held 2 s on the Status screen opens a 2-minute pairing window, and the Status screen says what to do, with the time left.
+- **Waveshare RP2350B-Plus-W as a build target** (PR #27, exceptioncpp). It is not in releases or the update feeds yet; the Pico 2 W stays the default.
+
+### Changed
+
+- **The Pico 2 W runs at its rated 150 MHz and default voltage, like upstream,** instead of the 320 MHz / 1.20 V overclock. The flash is set up explicitly at boot, which fixes the speaker and haptic feedback never starting on some boards (a core1 crash, issue #15), and core0's Bluetooth/USB path runs from RAM. The original Pico W is unchanged.
+- **The board's Settings screen is grouped:** Haptics/trigger, Audio, Connection, Screen & lights, PC sleep and Reset, with plain names and separate `Vibration L` and `Vibration R` (PR #22, thanks to CLF184).
+- **Cleaner sound and haptic feedback.** The PC's audio is converted to the controller's rate by a proper filter instead of straight-line interpolation, haptics no longer pick up a buzz from high-frequency content, and Audio Auto Haptics' Mix adds the derived haptics to the game's own instead of squeezing both.
+- **Pairing takes only a DualSense or DualSense Edge** (from upstream), and the board no longer scans for controllers forever while idle: it searches only in a pairing window, 2 minutes after every start, a slot switch, forget or wipe.
+- **The OLED does less work.** Only changed rows are sent to the panel, Status and Diagnostics redraw only what changed (PRs #20 and #21, thanks to CLF184), and KEY1 changes brightness as soon as it has been held 1.5 s (PR #23, thanks to CLF184).
+- **Built with Pico SDK 2.3.1, TinyUSB 98741b5 and ARM's GNU toolchain 15.2.Rel1,** as upstream; upstream made the toolchain change to fix DualSense V2 controllers that failed to reconnect (upstream #235).
+
+### Fixed
+
+- **Phones and other devices can no longer find the board or hold its connection.** The board is never discoverable and accepts an incoming connection only from a controller in one of its slots, or during a pairing window. Stored Bluetooth keys that belong to no slot are dropped at start-up.
+- **Another program can no longer unpair your controllers or reset the board through the controller's own interface.** Forget slot, wipe all slots and factory reset work only from the app and the OLED.
+- **Saved settings are checked when the board starts.** A copy that fails its check loads the defaults, settings from every earlier release carry over, and saving one thing (the narrator, PC sleep options, the display, a slot switch) no longer changes or saves another setting.
+- **A paired controller stays paired** when an authentication fails for another reason than its key, and forgetting one pairing slot no longer unpairs the controller in another. A slot switch, forget or wipe that failed to save now says so.
+- **A request to the controller is no longer lost when Bluetooth is busy** (from upstream); it waits in a small queue. Losing the last request at connect left the controller unusable until the 10 s connect watchdog started over.
+- **The controller's speaker plays both channels,** the headset gets full volume, mono speaker audio plays in both ears on a headset, and the speaker no longer drops to about half volume after a headset plug or unplug (Linux).
+- **Audio buffer minimum raised from 16 to 32** (upstream #252). Below 28 the speaker garbles; a saved 16–31 reads as 32.
+- **Malformed input can't crash the board.** A too-short feature-report write from the PC no longer reboots it, a short Bluetooth frame is no longer read past its end, and a feature-report read never gets more bytes than it asked for.
+- **The Pico 2 W firmware carries a hash the chip checks before starting it,** so an update cut short should leave the board waiting in BOOTSEL instead of starting a half-written image.
+- **OLED screens.** A save on the Settings screen no longer puts back old Lightbar and slot settings, quick taps are no longer missed (CLF184, #19), the Slots screen says when every pairing slot is taken, and every Diagnostics row shows its last counter.
+
+### Security
+
+- **Update feeds are signed only on the maintainer's computer, never on GitHub.** The signing key is no longer stored on GitHub, so a release published with access to the GitHub account alone can't be signed for installed apps.
 
 ## [0.9.5-dev.23-oled-edition] - 2026-11-15
 
