@@ -3,8 +3,9 @@
 // reads (app ADR-0003/0005), from what is ALREADY published on this repo:
 //   - the newest unified release vX.Y.Z-oled-edition: the app for each OS and
 //     the Pico 2 W firmware UF2 it was built with
-//   - the newest proton-* release: the GE-Proton DualSense build the app's
-//     Games page installs (its SHA256SUMS.txt must list the tarball)
+//   - the newest release of MarcelineVPQ/GE-Proton-DualSense: the GE-Proton
+//     DualSense build the app's Games page installs (its SHA256SUMS.txt must
+//     list the tarball)
 // Every file's sha256 comes from GitHub's own `digest` when the API lists one
 // (no download); the firmware images (gate G2 reads their bytes) and files
 // without a digest are downloaded and hashed, and must agree with the digest
@@ -29,6 +30,7 @@ import { allPages, assetHasher, buildFeed, imageFields, isoSeconds, keepIssuedAt
 import { checkImage, uf2Info } from "./uf2_info.mjs";
 
 const REPO = "MarcelineVPQ/DS5Dongle-OLED-Edition";
+const PROTON_REPO = "MarcelineVPQ/GE-Proton-DualSense";
 
 const args = process.argv.slice(2);
 const out = args.includes("--out") ? args[args.indexOf("--out") + 1] : "latest.json";
@@ -39,11 +41,11 @@ if (channel !== "stable" && channel !== "dev") throw new Error(`unknown channel 
 const headers = { Accept: "application/vnd.github+json", "User-Agent": "ds5-manifest-builder" };
 if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
 
-// All releases, every page (newest_stable may be older than the first page).
-const releases = () =>
+// All releases of a repo, every page (newest_stable may be older than the first page).
+const releases = (repo = REPO) =>
   allPages(async (page) => {
-    const r = await fetch(`https://api.github.com/repos/${REPO}/releases?per_page=100&page=${page}`, { headers });
-    if (!r.ok) throw new Error(`${REPO}: GitHub API returned ${r.status}`);
+    const r = await fetch(`https://api.github.com/repos/${repo}/releases?per_page=100&page=${page}`, { headers });
+    if (!r.ok) throw new Error(`${repo}: GitHub API returned ${r.status}`);
     return r.json();
   }, 100);
 
@@ -111,7 +113,7 @@ if (imagesAsset) {
 // After the G2 pass above, so the Pico 2 W image comes from the hash cache.
 if (unified.uf2) parts.firmware = { version: unified.release.tag_name, notes_url: unified.release.html_url, uf2: await measure(unified.uf2) };
 
-const proton = selectProton(all);
+const proton = selectProton(await releases(PROTON_REPO));
 if (proton) {
   if (!proton.sums) throw new Error(`${proton.release.tag_name}: no SHA256SUMS.txt in the release`);
   // The tarball's sha256 (from its digest when GitHub lists one: no ~565 MB

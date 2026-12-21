@@ -16,7 +16,7 @@ const unified = rel("v0.8.0-oled-edition", [
   "SHA256SUMS.txt",
 ]);
 const fwOnly = rel("v0.7.0-oled-edition", ["ds5-bridge-oled-v0.7.0-oled-edition.uf2", "SHA256SUMS.txt"]);
-const proton = rel("proton-GE-Proton11-7-DualSense", ["GE-Proton11-7-DualSense.tar.gz", "SHA256SUMS.txt", "dualsense-serial-colon-sanitize.patch"]);
+const proton = rel("GE-Proton11-7-DualSense", ["GE-Proton11-7-DualSense.tar.gz", "SHA256SUMS.txt", "dualsense-serial-colon-sanitize.patch"]);
 
 test("picks the newest unified release and pairs its app with its own firmware", () => {
   const s = selectRelease([proton, unified, fwOnly]);
@@ -37,8 +37,11 @@ test("never treats a proton release as the app/firmware release", () => {
 });
 
 test("finds the proton tarball and its checksum line", () => {
-  const p = selectProton([unified, proton]);
+  const p = selectProton([proton]);
   assert.equal(p.tarball.name, "GE-Proton11-7-DualSense.tar.gz");
+  // the newest release with a tarball wins; one without (notes only) is skipped
+  const newer = rel("GE-Proton11-19-DualSense", ["GE-Proton11-19-DualSense.tar.gz", "SHA256SUMS.txt"]);
+  assert.equal(selectProton([rel("notes", ["README.md"]), newer, proton]).release.tag_name, "GE-Proton11-19-DualSense");
   const sums = "5c73  GE-Proton11-7-DualSense.tar.gz\ne2f9  dualsense-serial-colon-sanitize.patch\n";
   assert.equal(sumFor(sums, "GE-Proton11-7-DualSense.tar.gz"), "5c73");
   assert.equal(sumFor(sums, "missing.tar.gz"), null);

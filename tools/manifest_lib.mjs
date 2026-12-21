@@ -55,8 +55,11 @@ export function selectRelease(releases, channel = "stable") {
   return best;
 }
 
+// The newest published release of MarcelineVPQ/GE-Proton-DualSense (its own
+// repo since 2026-12-21; `releases` is that repo's list, newest first) that
+// carries a GE-Proton<version>-DualSense tarball.
 export function selectProton(releases) {
-  const r = releases.filter(published).find((rel) => rel.tag_name.startsWith("proton-")) ?? null;
+  const r = releases.filter(published).find((rel) => pick(rel, PROTON_TARBALL)) ?? null;
   const tarball = pick(r, PROTON_TARBALL);
   return r && tarball ? { release: r, tarball, sums: pick(r, /^SHA256SUMS\.txt$/) } : null;
 }
