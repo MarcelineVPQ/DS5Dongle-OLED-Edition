@@ -8,6 +8,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Version
 
 ## [Unreleased]
 
+## [0.10.2-oled-edition] - 2026-12-29
+
+The firmware works exactly as in 0.10.0; only its version changed. This release repairs the configurator app: on Linux it no longer closes when a controller connects while a button has a keyboard key or the mouse ([#30](https://github.com/MarcelineVPQ/DS5Dongle-OLED-Edition/issues/30)).
+
 ## [0.10.1-oled-edition] - 2026-12-28
 
 The firmware works exactly as in 0.10.0; only its version changed. This release repairs the configurator app: on Linux, keyboard keys and the mouse from a button now work ([#30](https://github.com/MarcelineVPQ/DS5Dongle-OLED-Edition/issues/30)).
