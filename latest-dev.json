@@ -1,42 +1,42 @@
 {
   "schema": 2,
   "channel": "dev",
-  "issued_at": "2026-12-28T13:44:17Z",
-  "newest_stable": "0.10.1",
+  "issued_at": "2026-12-29T13:22:28Z",
+  "newest_stable": "0.10.2",
   "app": {
-    "version": "0.10.1",
-    "notes_url": "https://github.com/MarcelineVPQ/DS5Dongle-OLED-Edition/releases/tag/v0.10.1-oled-edition",
-    "notes": "A repair of 0.10.0. The board's firmware works exactly as in 0.10.0.\n\n### Fixed\n\n- **Linux: keyboard keys and the mouse from a button work in the released app** ([#30](https://github.com/MarcelineVPQ/DS5Dongle-OLED-Edition/issues/30)). The 0.10.0 app was packed without a part it needs to type them, and said \"Keys and mouse couldn't start on this PC\".\n- **Smaller downloads on Linux and Mac.** The 0.10.0 apps carried files they never use (the project's pictures, tests and documents).",
+    "version": "0.10.2",
+    "notes_url": "https://github.com/MarcelineVPQ/DS5Dongle-OLED-Edition/releases/tag/v0.10.2-oled-edition",
+    "notes": "A repair of 0.10.1 for Linux. The board's firmware works exactly as in 0.10.0.\n\n### Fixed\n\n- **Linux: the app no longer closes when a controller connects while a button has a keyboard key or the mouse** ([#30](https://github.com/MarcelineVPQ/DS5Dongle-OLED-Edition/issues/30)). 0.10.1 read the board's keys in a way the app's own runtime forbids, so it crashed instead of typing them.",
     "platforms": {
       "linux": {
-        "url": "https://github.com/MarcelineVPQ/DS5Dongle-OLED-Edition/releases/download/v0.10.1-oled-edition/DS5Dongle-OLED-Edition-Configurator-0.10.1-linux-x86_64.AppImage",
-        "size": 150330308,
-        "sha256": "809351c9e60418c1bed3ed22052317237c7b6cb4466301f7817664debd38c823"
+        "url": "https://github.com/MarcelineVPQ/DS5Dongle-OLED-Edition/releases/download/v0.10.2-oled-edition/DS5Dongle-OLED-Edition-Configurator-0.10.2-linux-x86_64.AppImage",
+        "size": 150326244,
+        "sha256": "fdcf676d9f0ec4279343788af227ea66e2f03b26bf46b9929896658ad703f198"
       },
       "windows": {
-        "url": "https://github.com/MarcelineVPQ/DS5Dongle-OLED-Edition/releases/download/v0.10.1-oled-edition/DS5Dongle-OLED-Edition-Configurator-0.10.1-win-x64-setup.exe",
-        "size": 142347564,
-        "sha256": "469fa692bb425de40db6998a6fbf32b7e952ccd70e3e7fd4032cf528201bfdc4"
+        "url": "https://github.com/MarcelineVPQ/DS5Dongle-OLED-Edition/releases/download/v0.10.2-oled-edition/DS5Dongle-OLED-Edition-Configurator-0.10.2-win-x64-setup.exe",
+        "size": 142347123,
+        "sha256": "cc23b82900a6cc430aa351e07416016770b43d0012ad2ec10d89753d469ab435"
       },
       "macos": {
-        "url": "https://github.com/MarcelineVPQ/DS5Dongle-OLED-Edition/releases/download/v0.10.1-oled-edition/DS5Dongle-OLED-Edition-Configurator-0.10.1-mac-universal.zip",
-        "size": 240326311,
-        "sha256": "01239c9f6166624c03bd24d02f300fdbbada7a904de9e6107b8343b3e75dd02f"
+        "url": "https://github.com/MarcelineVPQ/DS5Dongle-OLED-Edition/releases/download/v0.10.2-oled-edition/DS5Dongle-OLED-Edition-Configurator-0.10.2-mac-universal.zip",
+        "size": 240325962,
+        "sha256": "834f0bea26f7e44a230bba8a0cdf781396dfb4584b056929a6e5ff7923a4ec8f"
       }
     }
   },
   "firmware": {
-    "version": "v0.10.1-oled-edition",
-    "notes_url": "https://github.com/MarcelineVPQ/DS5Dongle-OLED-Edition/releases/tag/v0.10.1-oled-edition",
+    "version": "v0.10.2-oled-edition",
+    "notes_url": "https://github.com/MarcelineVPQ/DS5Dongle-OLED-Edition/releases/tag/v0.10.2-oled-edition",
     "uf2": {
-      "url": "https://github.com/MarcelineVPQ/DS5Dongle-OLED-Edition/releases/download/v0.10.1-oled-edition/ds5-bridge-oled-v0.10.1-oled-edition.uf2",
+      "url": "https://github.com/MarcelineVPQ/DS5Dongle-OLED-Edition/releases/download/v0.10.2-oled-edition/ds5-bridge-oled-v0.10.2-oled-edition.uf2",
       "size": 2829824,
-      "sha256": "4b3a6c0494b12199078d8380dfe80e341307d06ada6c2af82ece3aa81a7f0f23"
+      "sha256": "61c6c459c271370f4139fb624f204dee285555f024698a71250eafb8ebbb1e95"
     }
   },
   "firmwares": [
     {
-      "version": "v0.10.1-oled-edition",
+      "version": "v0.10.2-oled-edition",
       "board": "pico2_w",
       "chip": "rp2350a",
       "flash_min": 4194304,
@@ -47,11 +47,11 @@
         "none",
         "pico_oled_1_3"
       ],
-      "notes_url": "https://github.com/MarcelineVPQ/DS5Dongle-OLED-Edition/releases/tag/v0.10.1-oled-edition",
+      "notes_url": "https://github.com/MarcelineVPQ/DS5Dongle-OLED-Edition/releases/tag/v0.10.2-oled-edition",
       "uf2": {
-        "url": "https://github.com/MarcelineVPQ/DS5Dongle-OLED-Edition/releases/download/v0.10.1-oled-edition/ds5-bridge-oled-v0.10.1-oled-edition.uf2",
+        "url": "https://github.com/MarcelineVPQ/DS5Dongle-OLED-Edition/releases/download/v0.10.2-oled-edition/ds5-bridge-oled-v0.10.2-oled-edition.uf2",
         "size": 2829824,
-        "sha256": "4b3a6c0494b12199078d8380dfe80e341307d06ada6c2af82ece3aa81a7f0f23"
+        "sha256": "61c6c459c271370f4139fb624f204dee285555f024698a71250eafb8ebbb1e95"
       }
     }
   ],
